@@ -1,0 +1,392 @@
+{% extends "layouts/main.html" %}
+
+{% block pageTitle %}
+  Profile – Valour
+{% endblock %}
+
+{% block content %}
+  {# ==========================================================================
+     Page data (defensive)
+     ========================================================================== #}
+
+  {% set v = values or data.profile or {} %}
+  {% set isEditing = editing === true %}
+  {% set tab = activeTab or "details" %}
+
+  {# Derived values used in view mode summary list #}
+  {% set first = (v.firstName or "") | trim %}
+  {% set last = (v.lastName or "") | trim %}
+  {% set fullName = ((first ~ " " ~ last) | trim) %}
+  {% set dob = ((v.dobDay or "") ~ "/" ~ (v.dobMonth or "") ~ "/" ~ (v.dobYear or "")) %}
+  {% set sexValue = (v.sex or v.gender or "") %}
+
+  {% set contactPrefsDisplay = "" %}
+  {% if v.contactPrefs and (v.contactPrefs | length) %}
+    {% set contactPrefsDisplay = (v.contactPrefs | join(", "))
+      | replace("phone", "Phone")
+      | replace("text", "Text")
+      | replace("email", "Email")
+    %}
+  {% endif %}
+
+  <div class="govuk-width-container">
+    <main class="govuk-main-wrapper govuk-!-padding-top-4">
+      <span class="govuk-caption-l">Valour</span>
+      <h1 class="govuk-heading-l">Your profile</h1>
+
+      {% if saved %}
+        {{ govukNotificationBanner({
+          type: "success",
+          titleText: "Profile saved",
+          text: "Your profile information has been updated."
+        }) }}
+      {% endif %}
+
+      {# ==========================================================================
+         VIEW MODE (default)
+         ========================================================================== #}
+      {% if not isEditing %}
+
+        <div
+          class="govuk-button-group valour-view-toggle"
+          role="group"
+          aria-label="Choose which part of your profile to view"
+        >
+          <button
+            class="govuk-button govuk-button--secondary valour-view-toggle__button"
+            type="button"
+            id="profileTabDetailsBtn"
+            aria-pressed="{{ 'true' if tab != 'support' else 'false' }}"
+          >
+            Personal details and service information
+          </button>
+
+          <button
+            class="govuk-button govuk-button--secondary valour-view-toggle__button"
+            type="button"
+            id="profileTabSupportBtn"
+            aria-pressed="{{ 'true' if tab == 'support' else 'false' }}"
+          >
+            Support and contact preferences
+          </button>
+        </div>
+
+        {# ------------------------------------------------------------------------
+           View: Details
+           ------------------------------------------------------------------------ #}
+        <div id="profileViewDetails"{{ " hidden" if tab == "support" else "" }}>
+          {{ govukSummaryList({
+            rows: [
+              { key: { text: "Name" }, value: { text: fullName if fullName else "Not provided" } },
+              { key: { text: "Preferred name" }, value: { text: v.preferredName if v.preferredName else "Not provided" } },
+              { key: { text: "Email address" }, value: { text: v.email if v.email else "Not provided" } },
+              { key: { text: "Phone number" }, value: { text: v.phone if v.phone else "Not provided" } },
+              { key: { text: "Sex" }, value: { text: (sexValue | replace("-", " ") | capitalize) if sexValue else "Not provided" } },
+              { key: { text: "Date of birth" }, value: { text: dob if (v.dobDay and v.dobMonth and v.dobYear) else "Not provided" } },
+              { key: { text: "Home postcode" }, value: { text: v.homePostcode if v.homePostcode else "Not provided" } },
+              { key: { text: "GOV.UK ID" }, value: { text: v.govukId or (data.auth.govukId if data.auth else "") or "Not provided" } },
+              { key: { text: "Service number" }, value: { text: v.serviceNumber if v.serviceNumber else "Not provided" } },
+              { key: { text: "Years served" }, value: { text: v.yearsServed if v.yearsServed else "Not provided" } },
+              { key: { text: "Branch / service" }, value: { text: v.branchService if v.branchService else "Not provided" } }
+            ]
+          }) }}
+
+          <div class="govuk-button-group">
+            <a class="govuk-button" data-module="govuk-button" href="/profile?edit=1&tab=details">
+              Edit profile
+            </a>
+
+            <a class="govuk-button govuk-button--secondary" data-module="govuk-button" href="/logout">
+              Sign out
+            </a>
+          </div>
+        </div>
+
+        {# ------------------------------------------------------------------------
+           View: Support
+           ------------------------------------------------------------------------ #}
+        <div id="profileViewSupport"{{ "" if tab == "support" else " hidden" }}>
+          {# Support needs summary (from the profile support-needs wizard) #}
+          {% set supportNeedsHtml %}
+            {% set sn = v.supportNeeds or {} %}
+            {% set selected = sn.selected or {} %}
+            {% set anySelected = false %}
+
+            <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
+              {% for key, val in selected %}
+                {% if val and val.needHelp %}
+                  {% set anySelected = true %}
+
+                  <li>
+                    <strong>{{ (key | replace("-", " ") | capitalize) }}</strong>
+
+                    {% if val.subAreas and (val.subAreas | length) %}
+                      {% set cleanedSubs = (val.subAreas | reject("equalto", "_unchecked") | list) %}
+                      {% if cleanedSubs | length %}
+                        <br>
+                        <span class="govuk-hint govuk-!-margin-bottom-0">{{ cleanedSubs | join(", ") }}</span>
+                      {% endif %}
+                    {% endif %}
+                  </li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+
+            {% if not anySelected %}
+              <p class="govuk-body govuk-!-margin-bottom-0">Not provided</p>
+            {% endif %}
+          {% endset %}
+
+          {{ govukSummaryList({
+            rows: [
+              {
+                key: { text: "Help and services preferences" },
+                value: { html: supportNeedsHtml | safe },
+                actions: {
+                  items: [
+                    {
+                      html: '<a class="govuk-button govuk-button--secondary govuk-!-margin-bottom-0" href="/profile/support-needs/start">Edit</a>',
+                      visuallyHiddenText: "help and services preferences"
+                    }
+                  ]
+                }
+              },
+              {
+                key: { text: "Contact preferences" },
+                value: { text: contactPrefsDisplay if contactPrefsDisplay else "Not provided" },
+                actions: {
+                  items: [
+                    {
+                      html: '<a class="govuk-button govuk-button--secondary govuk-!-margin-bottom-0" href="/profile?edit=1&tab=support">Edit</a>',
+                      visuallyHiddenText: "contact preferences"
+                    }
+                  ]
+                }
+              },
+              {
+                key: { text: "Additional info" },
+                value: {
+                  text: (v.supportNeeds.additionalInfo if v.supportNeeds and v.supportNeeds.additionalInfo else (v.anythingElse if v.anythingElse else "Not provided"))
+                },
+                actions: {
+                  items: [
+                    {
+                      html: '<a class="govuk-button govuk-button--secondary govuk-!-margin-bottom-0" href="/profile/support-needs/additional-info">Edit</a>',
+                      visuallyHiddenText: "additional info"
+                    }
+                  ]
+                }
+              }
+            ]
+          }) }}
+
+          <div class="govuk-!-margin-top-6">
+            <a class="govuk-button govuk-button--secondary" data-module="govuk-button" href="/logout">Sign out</a>
+          </div>
+        </div>
+
+      {% else %}
+
+        {# ==========================================================================
+           EDIT MODE
+           ========================================================================== #}
+
+        {% if errorList %}
+          {{ govukErrorSummary({
+            titleText: "There is a problem",
+            errorList: errorList
+          }) }}
+        {% endif %}
+
+        <form method="post" action="/profile/save">
+          <input type="hidden" name="profileEditTab" value="{{ tab }}">
+
+          {# ------------------------------------------------------------------------
+             Edit: Details tab (personal + service info)
+             ------------------------------------------------------------------------ #}
+          {% if tab != "support" %}
+            {% call govukFieldset({ legend: { text: "Personal details", classes: "govuk-fieldset__legend--m" } }) %}
+
+              {{ govukInput({
+                id: "firstName",
+                name: "firstName",
+                label: { text: "First name *" },
+                value: v.firstName,
+                errorMessage: errors.firstName if errors
+              }) }}
+
+              {{ govukInput({
+                id: "lastName",
+                name: "lastName",
+                label: { text: "Last name *" },
+                value: v.lastName,
+                errorMessage: errors.lastName if errors
+              }) }}
+
+              {{ govukInput({
+                id: "preferredName",
+                name: "preferredName",
+                label: { text: "Preferred name *" },
+                value: v.preferredName,
+                errorMessage: errors.preferredName if errors
+              }) }}
+
+              {{ govukInput({
+                id: "email",
+                name: "email",
+                label: { text: "Email address *" },
+                value: v.email,
+                errorMessage: errors.email if errors
+              }) }}
+
+              {{ govukInput({
+                id: "phone",
+                name: "phone",
+                label: { text: "Phone number *" },
+                value: v.phone,
+                errorMessage: errors.phone if errors
+              }) }}
+
+              {{ govukRadios({
+                idPrefix: "sex",
+                name: "sex",
+                fieldset: {
+                  legend: { text: "Sex *", classes: "govuk-fieldset__legend--s" }
+                },
+                hint: {
+                  text: "Select your sex."
+                },
+                errorMessage: errors.sex if errors,
+                items: [
+                  { value: "male", text: "Male", checked: sexValue == "male" },
+                  { value: "female", text: "Female", checked: sexValue == "female" },
+                  { value: "prefer-not-to-say", text: "Prefer not to say", checked: sexValue == "prefer-not-to-say" }
+                ]
+              }) }}
+
+              {{ govukDateInput({
+                id: "dob",
+                namePrefix: "dob",
+                fieldset: {
+                  legend: { text: "Date of birth *", classes: "govuk-fieldset__legend--s" }
+                },
+                hint: { text: "For example, 30/03/1980" },
+                errorMessage: errors.dob if errors,
+                items: [
+                  { name: "day", label: "DD", classes: "govuk-input--width-2", value: v.dobDay },
+                  { name: "month", label: "MM", classes: "govuk-input--width-2", value: v.dobMonth },
+                  { name: "year", label: "YYYY", classes: "govuk-input--width-4", value: v.dobYear }
+                ]
+              }) }}
+
+              {{ govukInput({
+                id: "homePostcode",
+                name: "homePostcode",
+                label: { text: "Home postcode (optional)" },
+                value: v.homePostcode
+              }) }}
+
+              {# Read-only: set during sign in #}
+              {{ govukInput({
+                id: "govukId",
+                name: "govukId",
+                label: { text: "GOV.UK ID (read only)" },
+                value: v.govukId or (data.auth.govukId if data.auth else ""),
+                attributes: { readonly: "readonly" }
+              }) }}
+
+            {% endcall %}
+
+            {% call govukFieldset({ legend: { text: "Service information", classes: "govuk-fieldset__legend--m" } }) %}
+
+              {{ govukInput({
+                id: "serviceNumber",
+                name: "serviceNumber",
+                label: { text: "Service number (optional)" },
+                value: v.serviceNumber
+              }) }}
+
+              {{ govukInput({
+                id: "yearsServed",
+                name: "yearsServed",
+                label: { text: "Years served (optional)" },
+                value: v.yearsServed
+              }) }}
+
+              {{ govukInput({
+                id: "branchService",
+                name: "branchService",
+                label: { text: "Branch / service (optional)" },
+                value: v.branchService
+              }) }}
+
+            {% endcall %}
+
+            {# Preserve support fields when editing details only #}
+            {% if v.contactPrefs and (v.contactPrefs | length) %}
+              {% for pref in v.contactPrefs %}
+                <input type="hidden" name="contactPrefs" value="{{ pref }}">
+              {% endfor %}
+            {% endif %}
+          {% endif %}
+
+          {# ------------------------------------------------------------------------
+             Edit: Support tab (contact prefs only)
+             ------------------------------------------------------------------------ #}
+          {% if tab == "support" %}
+            {# Preserve required + other fields when editing support only #}
+            <input type="hidden" name="firstName" value="{{ v.firstName | default('') }}">
+            <input type="hidden" name="lastName" value="{{ v.lastName | default('') }}">
+            <input type="hidden" name="preferredName" value="{{ v.preferredName | default('') }}">
+            <input type="hidden" name="email" value="{{ v.email | default('') }}">
+            <input type="hidden" name="phone" value="{{ v.phone | default('') }}">
+            <input type="hidden" name="sex" value="{{ sexValue | default('') }}">
+            <input type="hidden" name="dob-day" value="{{ v.dobDay | default('') }}">
+            <input type="hidden" name="dob-month" value="{{ v.dobMonth | default('') }}">
+            <input type="hidden" name="dob-year" value="{{ v.dobYear | default('') }}">
+            <input type="hidden" name="homePostcode" value="{{ v.homePostcode | default('') }}">
+            <input type="hidden" name="serviceNumber" value="{{ v.serviceNumber | default('') }}">
+            <input type="hidden" name="yearsServed" value="{{ v.yearsServed | default('') }}">
+            <input type="hidden" name="branchService" value="{{ v.branchService | default('') }}">
+
+            {% call govukFieldset({ legend: { text: "Support and contact preferences", classes: "govuk-fieldset__legend--m" } }) %}
+
+              {{ govukCheckboxes({
+                idPrefix: "contactPrefs",
+                name: "contactPrefs",
+                fieldset: {
+                  legend: {
+                    text: "How should VALOUR contact you? (optional)",
+                    classes: "govuk-fieldset__legend--s"
+                  }
+                },
+                items: [
+                  { value: "phone", text: "Phone", checked: v.contactPrefs and ("phone" in v.contactPrefs) },
+                  { value: "text", text: "Text", checked: v.contactPrefs and ("text" in v.contactPrefs) },
+                  { value: "email", text: "Email", checked: v.contactPrefs and ("email" in v.contactPrefs) }
+                ]
+              }) }}
+
+            {% endcall %}
+          {% endif %}
+
+          <div class="govuk-button-group">
+            {{ govukButton({ text: "Save" }) }}
+
+            {% if v.isComplete %}
+              <a class="govuk-button govuk-button--secondary" href="/profile?tab={{ tab }}">Cancel</a>
+            {% else %}
+              <a class="govuk-button govuk-button--secondary" href="/logout">Sign out</a>
+            {% endif %}
+          </div>
+        </form>
+
+      {% endif %}
+
+      {# PRODUCTION:
+         - Validate and protect all profile fields server-side.
+         - Use a secure identity provider; do not treat self-entered values as verified identity.
+      #}
+    </main>
+  </div>
+{% endblock %}

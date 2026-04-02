@@ -1,0 +1,161 @@
+{% extends "layouts/main.html" %}
+
+{% block pageTitle %}
+  Support needs – {{ area }} – VALOUR prototype
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+
+      <h1 class="govuk-heading-l">{{ area }}</h1>
+
+      {% set subAreaExamples = {
+        "Health": {
+          "Mental Health": "For example, PTSD, depression, anxiety.",
+          "Physical Health": "For example, mobility issues, pain management, rehabilitation.",
+          "Social Care": "For example, care assessments, home support, carers support.",
+          "Addiction Support": "For example, alcohol, drugs, gambling."
+        },
+        "Finance": {
+          "Pensions": "For example, Armed Forces Pension Scheme queries, pension statements.",
+          "Compensation": "For example, Armed Forces Compensation Scheme applications and appeals.",
+          "Benefits": "For example, Universal Credit, PIP, housing benefit.",
+          "Financial help": "For example, grants, emergency support, budgeting help.",
+          "Debt advice": "For example, repayment plans, creditors, bailiff support.",
+          "Funeral costs": "For example, funeral payments, planning, support funds."
+        },
+        "Legal and justice": {
+          "General legal advice": "For example, housing disputes, employment issues, family law.",
+          "Support for those in the justice system": "For example, probation support, resettlement, advocacy."
+        },
+        "Employment, education and training": {
+          "Transition support": "For example, resettlement, CV support, interview preparation.",
+          "Career advice and support for jobseekers": "For example, job search, applications, skills matching.",
+          "Starting a business": "For example, mentoring, business planning, funding advice.",
+          "Apprenticeships": "For example, finding placements, eligibility, applications.",
+          "Education and other training": "For example, courses, qualifications, upskilling."
+        },
+        "Housing": {
+          "Homelessness, crisis accommodation": "For example, emergency housing, temporary accommodation.",
+          "Supported housing": "For example, supported living, specialist accommodation.",
+          "Care homes": "For example, residential care, care home funding advice.",
+          "Renting a home": "For example, deposits, landlord issues, tenancy advice.",
+          "Buying a home": "For example, mortgages, shared ownership, affordability."
+        },
+        "Families and children": {
+          "Support for spouses and families": "For example, family support, carers, practical help.",
+          "Childcare and custody": "For example, contact arrangements, childcare support.",
+          "Support with relationships": "For example, counselling, mediation, separation support.",
+          "Domestic abuse": "For example, safety planning, refuge support, legal options."
+        },
+        "Community and social": {
+          "Drop-in centres": "For example, community hubs, advice sessions, social support.",
+          "Leisure activities": "For example, sport, walking groups, hobbies.",
+          "Volunteering opportunities": "For example, volunteering roles, community projects.",
+          "LGBTQIA+ support": "For example, peer support groups, specialist services.",
+          "Women veterans support": "For example, women-only groups, specialist casework."
+        }
+      } %}
+
+      <form method="post" action="/profile/support-needs/{{ areaSlug }}">
+        {# ------------------------------------------------------------------------
+           Need help (Yes/No)
+           ------------------------------------------------------------------------ #}
+        <div class="govuk-form-group">
+          <fieldset class="govuk-fieldset">
+            <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">
+              <h2 class="govuk-fieldset__heading">Do you need help with {{ area | lower }}?</h2>
+            </legend>
+
+            <div class="govuk-radios" data-module="govuk-radios">
+              <div class="govuk-radios__item">
+                <input
+                  class="govuk-radios__input"
+                  id="need-yes"
+                  name="needHelp"
+                  type="radio"
+                  value="yes"
+                  {% if needHelp == "yes" %}checked{% endif %}
+                >
+                <label class="govuk-label govuk-radios__label" for="need-yes">Yes</label>
+              </div>
+
+              <div class="govuk-radios__item">
+                <input
+                  class="govuk-radios__input"
+                  id="need-no"
+                  name="needHelp"
+                  type="radio"
+                  value="no"
+                  {% if needHelp == "no" %}checked{% endif %}
+                >
+                <label class="govuk-label govuk-radios__label" for="need-no">No</label>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+        {# ------------------------------------------------------------------------
+           Sub-areas (only relevant if user selects "Yes")
+           ------------------------------------------------------------------------ #}
+        <div class="govuk-form-group" id="subareas-group">
+          <label class="govuk-label govuk-label--m" for="subAreas">Which areas apply? (optional)</label>
+          <div class="govuk-hint">Select any that are relevant.</div>
+
+          <div class="govuk-checkboxes" data-module="govuk-checkboxes">
+            {% for sub in subAreas %}
+              <div class="govuk-checkboxes__item">
+                <input
+                  class="govuk-checkboxes__input"
+                  id="sub-{{ loop.index }}"
+                  name="subAreas"
+                  type="checkbox"
+                  value="{{ sub }}"
+                  {% if selectedSubAreas and (sub in selectedSubAreas) %}checked{% endif %}
+                >
+                <label class="govuk-label govuk-checkboxes__label" for="sub-{{ loop.index }}">
+                  <strong>{{ sub }}</strong>
+                </label>
+
+                {% set hint = (subAreaExamples[area] and subAreaExamples[area][sub]) %}
+                {% if hint %}
+                  <div class="govuk-hint govuk-checkboxes__hint">
+                    {{ hint }}
+                  </div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="govuk-button-group">
+          <button class="govuk-button" data-module="govuk-button" type="submit" name="action" value="continue">
+            Continue
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {# Progressive enhancement:
+     - Hide sub-areas unless the user selects "Yes"
+     - Keeps the page usable even if JS is disabled
+  #}
+  <script>
+    (function () {
+      var yes = document.getElementById("need-yes")
+      var no = document.getElementById("need-no")
+      var group = document.getElementById("subareas-group")
+      if (!yes || !no || !group) return
+
+      function update () {
+        group.style.display = yes.checked ? "" : "none"
+      }
+
+      yes.addEventListener("change", update)
+      no.addEventListener("change", update)
+      update()
+    })()
+  </script>
+{% endblock %}

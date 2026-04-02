@@ -1,0 +1,43 @@
+{% extends "layouts/main.html" %}
+
+{% block pageTitle %}
+  Support needs – VALOUR prototype
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">Tailor your help results</h1>
+
+      <p class="govuk-body">
+        Answer the following questions to automatically tailor the help directory to the types of support you need. This will enable you to:
+        </p>
+         <ul class="govuk-list govuk-list--bullet">
+        <li>To find help more quickly </li>
+        <li>Improve handoff to Statutory / Non-Staturoy Service providers </li>
+        <li>Prevent <i>'re-telling'</i> your story unnecessarily</li>
+      
+      </ul>
+
+      <p class="govuk-body">
+        This is <strong>optional</strong> – you can skip and still use the full directory.
+      </p>
+
+      {# Posts to /profile/support-needs/start.
+         action=continue starts the wizard.
+         action=skip returns to the profile Support tab.
+      #}
+      <form method="post" action="/profile/support-needs/start">
+        <div class="govuk-button-group">
+          <button class="govuk-button" data-module="govuk-button" type="submit" name="action" value="continue">
+            Continue
+          </button>
+
+          <button class="govuk-button govuk-button--secondary" data-module="govuk-button" type="submit" name="action" value="skip">
+            Skip
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

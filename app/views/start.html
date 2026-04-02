@@ -1,0 +1,141 @@
+{% extends "layouts/main.html" %}
+{% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/header/macro.njk" import govukHeader %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+
+{% block pageTitle %}
+  VALOUR: the UK veteran support system – GOV.UK
+{% endblock %}
+
+{% block header %}
+  {{ govukHeader({
+    homepageUrl: "https://www.gov.uk",
+    containerClasses: "govuk-width-container"
+  }) }}
+{% endblock %}
+
+{% block beforeContent %}
+  <div class="govuk-width-container govuk-!-padding-top-3">
+    {{ govukPhaseBanner({
+      tag: {
+        text: "Alpha"
+      },
+      html: 'This is a prototype and not a live service.'
+    }) }}
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-width-container">
+    <main class="govuk-main-wrapper govuk-!-padding-top-4">
+      {{ govukBreadcrumbs({
+        items: [
+          {
+            text: "Home",
+            href: "https://www.gov.uk"
+          },
+          {
+            text: "Armed forces",
+            href: "https://www.gov.uk/browse/armed-forces"
+          },
+          {
+            text: "VALOUR"
+          }
+        ]
+      }) }}
+
+      <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds">
+          <h1 class="govuk-heading-xl govuk-!-margin-bottom-6">VALOUR: the UK veteran support system</h1>
+
+          <p class="govuk-body">
+            VALOUR is a new national programme designed to make it easier for veterans and their families across the UK
+            to access the care and support they deserve.
+          </p>
+
+          <p class="govuk-body">
+            By improving how services work together, VALOUR helps veterans and their families access the right support,
+            in the right place, at the right time.
+          </p>
+
+          <h2 class="govuk-heading-m govuk-!-margin-top-7">How you can use VALOUR</h2>
+
+          <p class="govuk-body">
+            You can use VALOUR to search for support services. You can also visit one of our nationwide centres or,
+            alternatively, call, email or make a referral to us.
+          </p>
+
+          <p class="govuk-body">
+            You do not need an account to search for support services, but having one means we’ll be able to help you
+            more easily if you need it.
+          </p>
+
+          <p class="govuk-body">
+            With an account, all your referrals will be saved to your profile. You will not need to repeat your
+            circumstances multiple times, as your profile stays with you. When referring to services, you can choose
+            what data to share and when.
+          </p>
+
+          <h2 class="govuk-heading-m govuk-!-margin-top-7">What you can do with your VALOUR account</h2>
+
+          <p class="govuk-body">You can use your account to:</p>
+
+          <ul class="govuk-list govuk-list--bullet">
+            <li>refer yourself to services online</li>
+            <li>book appointments at VALOUR Recognised Centres</li>
+            <li>find support guidance tailored to your profile</li>
+          </ul>
+
+          <p class="govuk-body">
+            Your VALOUR account is unique to you. Your profile, your referrals and your appointments all tell your
+            individual story, and you will not have to repeat it.
+          </p>
+
+          <h2 class="govuk-heading-m govuk-!-margin-top-7">Get started</h2>
+
+          <form method="post" action="/start" novalidate>
+            <input type="hidden" name="startChoice" value="valour">
+            {{ govukButton({
+              text: "Start now",
+              isStartButton: true
+            }) }}
+          </form>
+
+          <section class="valour-topic-section govuk-!-margin-top-8" aria-labelledby="explore-topic-title">
+            <h2 class="govuk-heading-s govuk-!-margin-bottom-2" id="explore-topic-title">Explore the topic</h2>
+            <p class="govuk-body govuk-!-margin-bottom-0">
+              <a class="govuk-link" href="https://www.gov.uk/browse/armed-forces">Armed forces</a>
+            </p>
+          </section>
+        </div>
+
+        <div class="govuk-grid-column-one-third">
+          <aside class="valour-related-content" aria-labelledby="related-content-title">
+            <h2 class="govuk-heading-s" id="related-content-title">Related content</h2>
+
+            <ul class="govuk-list govuk-!-font-size-16">
+              <li>
+                <a class="govuk-link" href="https://www.gov.uk/apply-medal-or-veterans-badge/apply-for-a-veterans-badge">
+                  Apply for or replace a medal or veterans badge
+                </a>
+              </li>
+              <li>
+                <a class="govuk-link" href="https://www.gov.uk/get-copy-military-records-of-service">
+                  Get a copy of military records of service
+                </a>
+              </li>
+            </ul>
+
+            <h2 class="govuk-heading-s govuk-!-margin-top-6 govuk-!-margin-bottom-2">Collection</h2>
+            <p class="govuk-body govuk-!-font-size-16 govuk-!-margin-bottom-0">
+              <a class="govuk-link" href="https://www.gov.uk/government/collections/support-for-veterans-and-their-families">
+                Support for veterans and their families
+              </a>
+            </p>
+          </aside>
+        </div>
+      </div>
+    </main>
+  </div>
+{% endblock %}

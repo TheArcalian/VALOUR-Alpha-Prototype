@@ -1,0 +1,231 @@
+{% extends "layouts/main.html" %}
+
+{% block pageTitle %}
+  Valour – Veteran Home
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-width-container">
+    <main class="govuk-main-wrapper govuk-!-padding-top-4">
+      {# ==========================================================================
+         Page header
+         ========================================================================== #}
+
+      <span class="govuk-caption-l">VALOUR</span>
+      <h1 class="govuk-heading-l">Home</h1>
+      <p class="govuk-body">
+        VALOUR helps veterans and families find the right support, in the way that suits them.
+      </p>
+
+      <ul class="govuk-list govuk-list--bullet">
+        <li><strong>Veterans Services</strong> – Get help from a dedicated case manager</li>
+        <li><strong>VALOUR Recognised Centres</strong> – Find local in-person support centres near you</li>
+        <li><strong>Support Directory</strong> – Search and contact services yourself</li>
+      </ul>
+
+      {# ==========================================================================
+         Urgent help banner
+         ========================================================================== #}
+
+      <div
+        class="govuk-notification-banner govuk-notification-banner--important valour-urgent-help"
+        role="region"
+        aria-labelledby="urgent-help-title"
+        data-module="govuk-notification-banner"
+      >
+        <div class="govuk-notification-banner__header">
+          <h2 class="govuk-notification-banner__title" id="urgent-help-title">Urgent help</h2>
+        </div>
+
+        <div class="govuk-notification-banner__content">
+          <details class="govuk-details govuk-!-margin-bottom-0" data-module="govuk-details">
+            <summary class="govuk-details__summary">
+              <span class="govuk-details__summary-text">If you need help urgently, click here</span>
+            </summary>
+
+            <div class="govuk-details__text">
+              <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
+                <li><strong>Emergency services:</strong> <a class="govuk-link govuk-link--no-visited-state" href="tel:999">999</a></li>
+                <li><strong>NHS 111:</strong> <a class="govuk-link govuk-link--no-visited-state" href="tel:111">111</a></li>
+                <li><strong>Veterans’ Services:</strong> <a class="govuk-link govuk-link--no-visited-state" href="tel:08081914218">0808 1914 2 18</a></li>
+                <li><strong>Samaritans (24/7):</strong> <a class="govuk-link govuk-link--no-visited-state" href="tel:116123">116 123</a></li>
+                <li><strong>Combat Stress helpline (24/7):</strong> <a class="govuk-link govuk-link--no-visited-state" href="tel:08001381619">0800 138 1619</a></li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      {# ==========================================================================
+         Support areas
+         ========================================================================== #}
+
+      <h2 class="govuk-heading-m">Choose a support area</h2>
+      <p class="govuk-body">We’ll tailor information and referrals based on what you select.</p>
+      <p class="govuk-body">
+        If you are not sure where to start, you can select <a class="govuk-link" href="/help">Get support</a> from the menu to see all options.
+      </p>
+
+      {# IMPORTANT: serviceType query values must match the directory-data serviceType slugs. #}
+      <div class="govuk-grid-row">
+        <div class="govuk-grid-column-one-third">
+          <a class="valour-tile-link" href="/help?serviceType=legal-justice">
+            <span class="valour-tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M7 6h10v2H7V6zm1 4h8v2H8v-2zm-2 4h12v2H6v-2z"></path>
+              </svg>
+            </span>
+            <span class="valour-tile-text">Legal &amp; Justice</span>
+            <span class="valour-tile-subtext">Advice, rights and justice support</span>
+          </a>
+        </div>
+
+        <div class="govuk-grid-column-one-third">
+          <a class="valour-tile-link" href="/help?serviceType=health">
+            <span class="valour-tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M12 21s-7-4.6-9.5-9C.6 8.7 2.3 6 5.3 6c1.7 0 3 .9 3.7 2 0 0 1.3-2 3.9-2 3 0 4.7 2.7 2.8 6-2.5 4.4-9.7 9-9.7 9z"></path>
+              </svg>
+            </span>
+            <span class="valour-tile-text">Health</span>
+            <span class="valour-tile-subtext">Mental, physical and wellbeing support</span>
+          </a>
+        </div>
+
+        <div class="govuk-grid-column-one-third">
+          <a class="valour-tile-link" href="/help?serviceType=finance">
+            <span class="valour-tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                <path d="M12 3 2 8v2h20V8L12 3z"></path>
+                <path d="M6 10h2v8H6v-8zm5 0h2v8h-2v-8zm5 0h2v8h-2v-8z"></path>
+                <path d="M4 18h16v3H4v-3z"></path>
+              </svg>
+            </span>
+            <span class="valour-tile-text">Finance</span>
+            <span class="valour-tile-subtext">Money, benefits and compensation help</span>
+          </a>
+        </div>
+
+        <div class="govuk-grid-column-one-third">
+          <a class="valour-tile-link" href="/help?serviceType=employment-education">
+            <span class="valour-tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M10 4h4v2h5v5H5V6h5V4zm9 9v7H5v-7h14zm-8-9v2h2V4h-2z"></path>
+              </svg>
+            </span>
+            <span class="valour-tile-text">Employment &amp; Training</span>
+            <span class="valour-tile-subtext">Jobs, training and transition support</span>
+          </a>
+        </div>
+
+        <div class="govuk-grid-column-one-third">
+          <a class="valour-tile-link" href="/help?serviceType=housing">
+            <span class="valour-tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M12 3l9 8h-3v10H6V11H3l9-8zm-4 8v8h8v-8H8z"></path>
+              </svg>
+            </span>
+            <span class="valour-tile-text">Housing</span>
+            <span class="valour-tile-subtext">Housing options, homelessness and home support</span>
+          </a>
+        </div>
+
+        <div class="govuk-grid-column-one-third">
+          <a class="valour-tile-link" href="/help?serviceType=families-children">
+            <span class="valour-tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M16 11c1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3 1.3 3 3 3zM8 11c1.7 0 3-1.3 3-3S9.7 5 8 5 5 6.3 5 8s1.3 3 3 3zm0 2c-2.3 0-7 1.2-7 3.5V20h10v-3.5C11 14.2 6.3 13 8 13zm8 0c-.3 0-.6 0-1 .1 1.2.8 2 1.8 2 3.4V20h7v-3.5C24 14.2 18.3 13 16 13z"></path>
+              </svg>
+            </span>
+            <span class="valour-tile-text">Families &amp; Children</span>
+            <span class="valour-tile-subtext">Family, relationship and childcare support</span>
+          </a>
+        </div>
+      </div>
+
+      {# ==========================================================================
+         Find a centre
+         ========================================================================== #}
+
+      <h2 class="govuk-heading-m govuk-!-margin-top-6">Find a VALOUR Recognised Centre</h2>
+      <p class="govuk-body">Search by postcode or town and set a radius, to see support near you.</p>
+      <div class="govuk-inset-text">
+        A VALOUR Recognised Centre is a local, in-person support location where veterans can get guidance,
+        talk through options, and be signposted to services. Details will be finalised as centres are confirmed.
+      </div>
+
+      {# This form is handled by client-side JS; prevent default submit behaviour. #}
+      <form class="govuk-!-margin-bottom-6" action="#" onsubmit="return false;">
+        <div class="govuk-grid-row">
+          <div class="govuk-grid-column-one-half">
+            <div class="govuk-form-group">
+              <label class="govuk-label" for="postcode">Postcode or town</label>
+              <input
+                class="govuk-input"
+                id="postcode"
+                name="postcode"
+                type="text"
+                autocomplete="postal-code"
+                placeholder="For example, SW1A 2HB or London"
+              >
+            </div>
+          </div>
+
+          <div class="govuk-grid-column-one-half">
+            <div class="govuk-form-group">
+              <label class="govuk-label" for="radius">
+                Radius: <span class="govuk-!-font-weight-regular"><span id="radiusValue">50</span> miles</span>
+              </label>
+              <input
+                class="valour-range"
+                id="radius"
+                name="radius"
+                type="range"
+                min="1"
+                max="100"
+                value="50"
+                data-radius-output="radiusValue"
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="govuk-button-group">
+          <button class="govuk-button" data-module="govuk-button" type="button" id="valourSearchBtn">Search</button>
+          <button
+            class="govuk-button govuk-button--secondary"
+            data-module="govuk-button"
+            type="button"
+            id="valourClearBtn"
+          >
+            Clear
+          </button>
+        </div>
+
+        <div class="govuk-form-group">
+          <p class="govuk-error-message" id="valourSearchError" hidden></p>
+        </div>
+      </form>
+
+      <div class="valour-map" id="valourMap" aria-label="Map showing support organisations"></div>
+
+      <h3 class="govuk-heading-s govuk-!-margin-top-4">Results</h3>
+      <ul class="govuk-list" id="valourResults">
+        <li class="govuk-hint">Enter a postcode or town and search to see results.</li>
+      </ul>
+
+      {# ==========================================================================
+         JavaScript context
+         ========================================================================== #}
+
+      <script>
+        window.__VALOUR_CENTRES__ = {{ centreData | dump | safe }};
+      </script>
+
+      {# PRODUCTION:
+         - Link Privacy, Terms, and Accessibility to real published pages.
+         - Ensure urgent help content is reviewed and kept up to date.
+      #}
+    </main>
+  </div>
+{% endblock %}

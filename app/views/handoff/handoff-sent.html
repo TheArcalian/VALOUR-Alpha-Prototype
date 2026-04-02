@@ -1,0 +1,70 @@
+{% extends "layouts/main.html" %}
+
+{% block pageTitle %}
+  Handoff sent – Valour
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-width-container">
+    <a class="govuk-back-link" href="/help">Back</a>
+
+    <main class="govuk-main-wrapper govuk-!-padding-top-4">
+      <span class="govuk-caption-l">VALOUR</span>
+
+      <h1 class="govuk-heading-l">
+        {% if sendError %}
+          We could not send your message
+        {% else %}
+          We’ve sent your message
+        {% endif %}
+      </h1>
+
+      {% if sendError %}
+        <p class="govuk-body">{{ sendError }}</p>
+
+        <div class="govuk-inset-text">
+          Check your SMTP environment variables and restart the prototype.
+        </div>
+      {% else %}
+        <p class="govuk-body">
+          We’ve sent your contact request through VALOUR.
+        </p>
+
+        {% if sharedSummary %}
+          <h2 class="govuk-heading-m">What we shared</h2>
+          <ul class="govuk-list govuk-list--bullet">
+            <li><strong>Name:</strong> {{ sharedSummary.name }}</li>
+            {% if sharedSummary.email %}
+              <li><strong>Email:</strong> {{ sharedSummary.email }}</li>
+            {% endif %}
+            {% if sharedSummary.phone %}
+              <li><strong>Phone:</strong> {{ sharedSummary.phone }}</li>
+            {% endif %}
+          </ul>
+        {% endif %}
+
+        {% if furtherDetails and furtherDetails.length %}
+          <h2 class="govuk-heading-m">Further details</h2>
+          <ul class="govuk-list govuk-list--bullet">
+            {% for line in furtherDetails %}
+              <li>{{ line }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      {% endif %}
+
+      <p class="govuk-body">
+        By selecting this option, you are consenting for this organisation to use the details you share to contact you.*
+      </p>
+
+      <p class="govuk-body">
+        <a class="govuk-link" href="/help">Return to Help &amp; services</a>
+      </p>
+
+      {# PRODUCTION:
+         - Avoid sending personal/sensitive information via email.
+         - Use audited, secure referral/case-management channels instead.
+      #}
+    </main>
+  </div>
+{% endblock %}

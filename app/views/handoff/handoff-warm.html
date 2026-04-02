@@ -1,0 +1,122 @@
+{% extends "layouts/main.html" %}
+
+{% block pageTitle %}
+  Choose what to share – Valour
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-width-container">
+    <main class="govuk-main-wrapper govuk-!-padding-top-4">
+      {# ==========================================================================
+         Header
+         ========================================================================== #}
+
+      <span class="govuk-caption-l">VALOUR</span>
+      <h1 class="govuk-heading-l">Choose what to share</h1>
+
+      <p class="govuk-body">
+        Email is not a secure channel. Only share what is needed for the provider to contact you.
+      </p>
+
+      <p class="govuk-body">
+        <i>By selecting this option, you are consenting for this organisation to use the details you share to contact you.*</i>
+      </p>
+
+      {# ==========================================================================
+         Defaults
+         ========================================================================== #}
+
+      {% set sel = selected or [] %}
+      {% set err = errors or {} %}
+      {% set errorListSafe = errorList or [] %}
+
+      {# If the user has contact preferences, include them by default for warm handoff. #}
+      {% set hasContactPrefs = values and values.contactPrefs and (values.contactPrefs | length) %}
+      {% if hasContactPrefs and ("shareContactPrefs" not in sel) %}
+        {% set sel = sel.concat(["shareContactPrefs"]) %}
+      {% endif %}
+
+      {% set shareError = ({ text: err.share }) if err.share else null %}
+
+      {% if errorListSafe.length %}
+        {{ govukErrorSummary({
+          titleText: "There is a problem",
+          errorList: errorListSafe
+        }) }}
+      {% endif %}
+
+      {# ==========================================================================
+         Warm handoff: what to include
+         ========================================================================== #}
+
+      <form id="handoffShareForm" method="post" action="/handoff/{{ provider.id }}/warm" novalidate>
+        {{ govukCheckboxes({
+          idPrefix: "share",
+          name: "share",
+          errorMessage: shareError,
+          fieldset: {
+            legend: {
+              text: "What do you want to include in the email?",
+              classes: "govuk-fieldset__legend--m"
+            }
+          },
+          hint: {
+            text: "Select at least one way for the provider to contact you."
+          },
+          items: [
+            {
+              value: "shareEmail",
+              text: "Email address",
+              checked: "shareEmail" in sel
+            },
+            {
+              value: "sharePhone",
+              text: "Phone number",
+              checked: "sharePhone" in sel
+            },
+
+            { divider: "Optional additional information" },
+
+            {
+              value: "sharePostcode",
+              text: "Home postcode",
+              checked: "sharePostcode" in sel
+            },
+            {
+              value: "shareServiceNumber",
+              text: "Service number",
+              checked: "shareServiceNumber" in sel
+            },
+            {
+              value: "shareYearsServed",
+              text: "Years served",
+              checked: "shareYearsServed" in sel
+            },
+            {
+              value: "shareBranchService",
+              text: "Branch / service",
+              checked: "shareBranchService" in sel
+            },
+            {
+              value: "shareContactPrefs",
+              text: "Contact preferences",
+              checked: "shareContactPrefs" in sel
+            },
+            {
+              value: "shareAdditionalInfo",
+              text: "Additional info",
+              checked: "shareAdditionalInfo" in sel
+            }
+          ]
+        }) }}
+
+        {{ govukButton({ text: "Share" }) }}
+      </form>
+
+      {# PRODUCTION:
+         - Replace email handoffs with a secure referral/case-management workflow.
+         - Enforce consent and data minimisation (share only what’s necessary).
+      #}
+    </main>
+  </div>
+{% endblock %}

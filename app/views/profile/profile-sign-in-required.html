@@ -1,0 +1,28 @@
+{% extends "layouts/main.html" %}
+
+{% block pageTitle %}
+  Profile – Valour
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-width-container">
+    <main class="govuk-main-wrapper govuk-!-padding-top-4">
+      <h1 class="govuk-heading-l">Profile</h1>
+
+      <p class="govuk-body">You need to sign in to view your profile.</p>
+
+      {# One button only:
+         - Works with the slide-in drawer when JS is enabled
+         - Falls back to /login if JS is disabled
+      #}
+      <a
+        class="govuk-button"
+        data-module="govuk-button"
+        href="/login"
+        data-valour-profile-trigger
+      >
+        Sign in
+      </a>
+    </main>
+  </div>
+{% endblock %}

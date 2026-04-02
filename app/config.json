@@ -1,0 +1,8 @@
+{
+  "serviceName": "VALOUR",
+  "plugins": {
+    "govuk-frontend": {
+      "rebrand": true
+    }
+  }
+}

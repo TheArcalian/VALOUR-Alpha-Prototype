@@ -1,0 +1,325 @@
+{% extends "layouts/main.html" %}
+
+{% block pageTitle %}
+  Get support – VALOUR
+{% endblock %}
+
+{% block content %}
+  {# ==========================================================================
+     Page data
+     ========================================================================== #}
+
+  {# Route passes these in; fall back safely if not present #}
+  {% set signedIn = signedIn if signedIn is defined else (data.auth and data.auth.isSignedIn) %}
+  {% set profileSupport = profileSupport if profileSupport is defined else ((data.profile and data.profile.supportNeeds) or {}) %}
+  {% set profilePostcode = profilePostcode if profilePostcode is defined else ((data.profile and data.profile.homePostcode) or "") %}
+
+  <div class="govuk-width-container">
+    <main class="govuk-main-wrapper govuk-!-padding-top-4">
+      {# ==========================================================================
+         Page header
+         ========================================================================== #}
+
+      <span class="govuk-caption-l">VALOUR</span>
+      <h1 class="govuk-heading-l">Get support</h1>
+
+      <h2 class="govuk-heading-m">Find support near you</h2>
+      <p class="govuk-body">Choose what you need, who provides it, and where you are.</p>
+
+      {# ==========================================================================
+         Veterans’ Services signpost (external link)
+         ========================================================================== #}
+
+      <div
+        class="govuk-notification-banner valour-rounded-banner"
+        role="region"
+        aria-labelledby="case-manager-title"
+        data-module="govuk-notification-banner"
+      >
+        <div class="govuk-notification-banner__header">
+          <h2 class="govuk-notification-banner__title" id="case-manager-title">Need a case manager?</h2>
+        </div>
+
+        <div class="govuk-notification-banner__content">
+          <p class="govuk-body">
+            <a class="govuk-link" href="https://www.gov.uk/guidance/veterans-welfare-service">
+              <strong>Go to Veterans’ Services</strong>
+            </a>
+          </p>
+
+          <p class="govuk-body govuk-!-margin-bottom-0">
+            Get support from a case manager who can help you understand what support is available and guide you through
+            next steps.
+          </p>
+        </div>
+      </div>
+
+      {# ==========================================================================
+         Results mode toggle (signed-in users only)
+         ========================================================================== #}
+
+      {% if signedIn %}
+        <div
+          class="govuk-button-group valour-view-toggle govuk-!-margin-top-2"
+          id="helpModeToggle"
+          role="group"
+          aria-label="Choose which results to show"
+        >
+          <button
+            class="govuk-button govuk-button--secondary valour-view-toggle__button"
+            type="button"
+            id="useAllServicesBtn"
+            aria-pressed="true"
+          >
+            Show all services
+          </button>
+
+          <button
+            class="govuk-button govuk-button--secondary valour-view-toggle__button"
+            type="button"
+            id="useProfileFiltersBtn"
+            aria-pressed="false"
+          >
+            Tailored to your profile
+          </button>
+        </div>
+      {% endif %}
+
+      {# ==========================================================================
+         Search filters
+         ========================================================================== #}
+
+      <div class="govuk-grid-row">
+        <div class="govuk-grid-column-one-half">
+          <div class="govuk-form-group">
+            <label class="govuk-label govuk-label--m" for="serviceType">Service type</label>
+
+            {# IMPORTANT:
+               - Option values must match the serviceType slugs used in directory data.
+               - This keeps pre-population (from the home tiles) and filtering working.
+            #}
+            <select class="govuk-select valour-filter-control" id="serviceType" name="serviceType">
+              <option value="">All service types</option>
+              <option value="legal-justice">Legal &amp; justice</option>
+              <option value="health">Health</option>
+              <option value="finance">Finance</option>
+              <option value="employment-education">Employment, education &amp; training</option>
+              <option value="housing">Housing</option>
+              <option value="families-children">Families &amp; children</option>
+              <option value="community-social">Community &amp; social</option>
+            </select>
+          </div>
+
+          <div class="govuk-form-group">
+            <label class="govuk-label govuk-label--s" for="helpSubArea">Service sub-area</label>
+            <div class="govuk-hint">Choose a sub-area (optional).</div>
+
+            {# Populated dynamically based on service type selection. #}
+            <select class="govuk-select valour-filter-control" id="helpSubArea" name="serviceSubArea" disabled>
+              <option value="">All sub-areas</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="govuk-grid-column-one-half">
+          <div class="govuk-form-group">
+            <fieldset class="govuk-fieldset" aria-describedby="providerInfo">
+              <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">Provider type</legend>
+
+              <div class="govuk-radios govuk-radios--inline valour-provider-radios">
+                <div class="govuk-radios__item">
+                  <input
+                    class="govuk-radios__input"
+                    id="provider-all"
+                    name="providerType"
+                    type="radio"
+                    value=""
+                    checked
+                  >
+                  <label class="govuk-label govuk-radios__label" for="provider-all">All</label>
+                </div>
+
+                <div class="govuk-radios__item valour-radio-with-info">
+                  <input
+                    class="govuk-radios__input"
+                    id="provider-stat"
+                    name="providerType"
+                    type="radio"
+                    value="statutory"
+                  >
+                  <label class="govuk-label govuk-radios__label" for="provider-stat">Statutory</label>
+
+                  <button
+                    type="button"
+                    class="valour-info-button"
+                    data-valour-provider-info="statutory"
+                    aria-controls="providerInfo"
+                    aria-expanded="false"
+                  >
+                    <span class="govuk-visually-hidden">What does statutory mean?</span>
+                    i
+                  </button>
+                </div>
+
+                <div class="govuk-radios__item valour-radio-with-info">
+                  <input
+                    class="govuk-radios__input"
+                    id="provider-nonstat"
+                    name="providerType"
+                    type="radio"
+                    value="non-statutory"
+                  >
+                  <label class="govuk-label govuk-radios__label" for="provider-nonstat">Non-statutory</label>
+
+                  <button
+                    type="button"
+                    class="valour-info-button"
+                    data-valour-provider-info="non-statutory"
+                    aria-controls="providerInfo"
+                    aria-expanded="false"
+                  >
+                    <span class="govuk-visually-hidden">What does non-statutory mean?</span>
+                    i
+                  </button>
+                </div>
+              </div>
+
+              {# JS writes an explanation into this element when the info buttons are pressed. #}
+              <div id="providerInfo" class="govuk-hint govuk-!-margin-top-2" hidden></div>
+            </fieldset>
+          </div>
+        </div>
+      </div>
+
+      <fieldset class="govuk-fieldset">
+        <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">Location</legend>
+
+        <div class="govuk-grid-row">
+          <div class="govuk-grid-column-one-half">
+            <div class="govuk-form-group">
+              <label class="govuk-label govuk-label--s" for="helpLocation">Postcode or town</label>
+
+              <div id="helpLocationHint" class="govuk-hint">
+                Enter a UK postcode (for example, SW1A 2HB) or a town/city (for example, London).
+              </div>
+
+              <input
+                class="govuk-input valour-filter-control"
+                id="helpLocation"
+                name="location"
+                type="text"
+                inputmode="search"
+                autocomplete="off"
+                aria-describedby="helpLocationHint"
+                placeholder="SW1A 2HB or London"
+              >
+            </div>
+          </div>
+
+          <div class="govuk-grid-column-one-half">
+            <div class="govuk-form-group">
+              <label class="govuk-label govuk-label--s" for="helpRadius">
+                Radius: <span class="govuk-!-font-weight-regular"><span id="helpRadiusValue">50</span> miles</span>
+              </label>
+
+              <input
+                class="valour-range"
+                id="helpRadius"
+                name="radius"
+                type="range"
+                min="1"
+                max="100"
+                value="50"
+                data-radius-output="helpRadiusValue"
+              >
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <p class="govuk-hint govuk-!-margin-bottom-2">Click search to update your results.</p>
+
+      <div class="govuk-button-group">
+        <button class="govuk-button" data-module="govuk-button" type="button" id="helpSearchBtn">Search</button>
+        <button class="govuk-button govuk-button--secondary" data-module="govuk-button" type="button" id="helpClearBtn">
+          Clear
+        </button>
+      </div>
+
+      {# Used by JS to show validation and location errors. #}
+      <p class="govuk-error-message" id="helpError" hidden></p>
+
+      {# ==========================================================================
+         Results
+         ========================================================================== #}
+
+      <h2 class="govuk-heading-m govuk-!-margin-top-6">Services that match your search</h2>
+
+      <div class="govuk-button-group valour-view-toggle" role="group" aria-label="Choose how to view results">
+        <button
+          class="govuk-button govuk-button--secondary valour-view-toggle__button"
+          type="button"
+          id="viewListBtn"
+          aria-pressed="true"
+        >
+          List
+        </button>
+
+        <button
+          class="govuk-button govuk-button--secondary valour-view-toggle__button"
+          type="button"
+          id="viewMapBtn"
+          aria-pressed="false"
+        >
+          Map
+        </button>
+      </div>
+
+      <p class="govuk-hint" id="helpResultsHint">Showing all services.</p>
+
+      <div id="helpViewList">
+        <div class="help-results" id="helpResults">
+          <p class="govuk-body">Showing all services.</p>
+        </div>
+      </div>
+
+      <div id="helpViewMap" hidden>
+        <div class="valour-map" id="helpMap" aria-label="Map showing support services"></div>
+      </div>
+
+      {# ==========================================================================
+         Page context for JavaScript
+         ========================================================================== #}
+
+      {# Machine-readable JSON context (preferred). #}
+      <script type="application/json" id="valourPageContext">
+        {{
+          {
+            services: (directoryData or []),
+            centres: (centreData or []),
+            taxonomy: (taxonomy or {}),
+            signedIn: signedIn,
+            profileSupport: (profileSupport or {}),
+            profilePostcode: (profilePostcode or "")
+          } | dump | safe
+        }}
+      </script>
+
+      {# Backwards-compatible globals expected by application.js. #}
+      <script>
+        window.__VALOUR_SERVICES__ = {{ (directoryData or []) | dump | safe }};
+        window.__VALOUR_CENTRES__ = {{ (centreData or []) | dump | safe }};
+        window.__VALOUR_TAXONOMY__ = {{ (taxonomy or {}) | dump | safe }};
+        window.__VALOUR_SIGNED_IN__ = {{ signedIn | dump | safe }};
+        window.__VALOUR_PROFILE_SUPPORT__ = {{ (profileSupport or {}) | dump | safe }};
+        window.__VALOUR_PROFILE_POSTCODE__ = {{ (profilePostcode or "") | dump | safe }};
+      </script>
+
+      {# PRODUCTION:
+         - Replace directoryData with a real data source (API / database).
+         - Ensure location searches use an approved geocoding service with logging and rate limiting.
+         - Do not store or transmit sensitive personal information via query strings.
+      #}
+    </main>
+  </div>
+{% endblock %}

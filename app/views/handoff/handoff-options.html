@@ -1,0 +1,76 @@
+{% extends "layouts/main.html" %}
+
+{% block pageTitle %}
+  Contact {{ provider.name }} – VALOUR
+{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back",
+    href: backHref or "/help"
+  }) }}
+{% endblock %}
+
+{% block content %}
+  {# ==========================================================================
+     Page header
+     ========================================================================== #}
+
+  <span class="govuk-caption-l">VALOUR</span>
+  <h1 class="govuk-heading-xl">Contact {{ provider.name }}</h1>
+
+  <p class="govuk-body">Choose how you want to contact this service.</p>
+
+  {# PRODUCTION:
+     - Do not treat email as a secure channel for personal/sensitive data.
+     - Prefer audited, secure channels for handoffs and referrals.
+  #}
+  {{ govukWarningText({
+    text: "Email is not a secure channel. Share only what you’re comfortable with.",
+    iconFallbackText: "Warning"
+  }) }}
+
+  {# ==========================================================================
+     Errors
+     ========================================================================== #}
+
+  {% if error %}
+    {{ govukErrorSummary({
+      titleText: "There is a problem",
+      errorList: [
+        { text: error, href: "#contactMethod" }
+      ]
+    }) }}
+  {% endif %}
+
+  {# ==========================================================================
+     Options form
+     ========================================================================== #}
+
+  <form method="post" action="/handoff/{{ provider.id }}/options" novalidate>
+    {{ govukRadios({
+      idPrefix: "contactMethod",
+      name: "contactMethod",
+      fieldset: {
+        legend: {
+          text: "Options",
+          isPageHeading: false,
+          classes: "govuk-fieldset__legend--m"
+        }
+      },
+      errorMessage: ({ text: error } if error else null),
+      items: [
+        { value: "self", text: "Contact organisation directly" },
+        { value: "mid",  text: "Contact through VALOUR (minimal info)" },
+        { value: "warm", text: "Contact through VALOUR (choose what to share)" }
+      ]
+    }) }}
+
+    {{ govukButton({ text: "Continue" }) }}
+  </form>
+
+  {# PRODUCTION:
+     - Enforce explicit consent and data minimisation for any sharing/handoff.
+     - Record an audit trail of what was shared and why.
+  #}
+{% endblock %}

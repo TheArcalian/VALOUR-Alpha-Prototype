@@ -1,0 +1,55 @@
+{% extends "layouts/main.html" %}
+
+{% block pageTitle %}
+  Review and send – Valour
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-width-container">
+
+    <main class="govuk-main-wrapper govuk-!-padding-top-4">
+      <span class="govuk-caption-l">VALOUR</span>
+      <h1 class="govuk-heading-l">Review and Send</h1>
+
+      <p class="govuk-body">
+        We will email <strong>{{ provider.name }}</strong> with your contact details so they can contact you.
+      </p>
+
+      <p class="govuk-body">
+        <i>By selecting this option, you are consenting for this organisation to use the details you share to contact you.*</i>
+      </p>
+
+      {{ govukWarningText({
+        text: "Email is not secure. Double-check what you’re sharing before you send.",
+        iconFallbackText: "Warning"
+      }) }}
+
+      {% if sharedSummary %}
+        <h2 class="govuk-heading-m">What will be shared</h2>
+        <ul class="govuk-list govuk-list--bullet">
+          <li><strong>Name:</strong> {{ sharedSummary.name }}</li>
+          {% if sharedSummary.email %}
+            <li><strong>Email:</strong> {{ sharedSummary.email }}</li>
+          {% endif %}
+          {% if sharedSummary.phone %}
+            <li><strong>Phone:</strong> {{ sharedSummary.phone }}</li>
+          {% endif %}
+        </ul>
+      {% endif %}
+
+      <form method="post" action="/handoff/{{ provider.id }}/mid/send">
+        {{ govukButton({ text: "Share" }) }}
+      </form>
+
+      <p class="govuk-body">
+        Or contact the service yourself:
+        <a class="govuk-link" href="{{ provider.website }}" target="_blank" rel="noopener">Placeholder link</a>
+      </p>
+
+      {# PRODUCTION:
+         - Replace SMTP email with GOV.UK Notify or a secure referral/case-management workflow.
+         - Ensure consent and data minimisation for any personal data shared.
+      #}
+    </main>
+  </div>
+{% endblock %}

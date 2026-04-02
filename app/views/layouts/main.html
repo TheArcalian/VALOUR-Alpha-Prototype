@@ -1,0 +1,248 @@
+{#
+  For guidance on how to use layouts see:
+  https://prototype-kit.service.gov.uk/docs/how-to-use-layouts
+#}
+
+{% extends "govuk-prototype-kit/layouts/govuk-branded.njk" %}
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/footer/macro.njk" import govukFooter %}
+{% from "govuk/components/header/macro.njk" import govukHeader %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+{% from "govuk/components/service-navigation/macro.njk" import govukServiceNavigation %}
+
+{# ==========================================================================
+   Global values used by the layout and header
+   ========================================================================== #}
+
+{# Auth/session helpers (kept defensive in case session keys are missing) #}
+{% set signedIn = data.auth and data.auth.isSignedIn %}
+{% set profileComplete = data.profile and data.profile.isComplete %}
+
+{# Name shown in the header when signed in #}
+{% set headerName =
+  (profileComplete and ((data.profile.preferredName or data.profile.fullName) or (data.auth and data.auth.displayName)))
+  or ""
+%}
+
+{# Current request path used for nav state and return links. #}
+{% set currentPath = ((currentUrl or data.url or "/").split("?")[0]) %}
+{% set returnToPath = (currentUrl or currentPath or "/") %}
+{% set isHome = currentPath == "/" or currentPath == "/home" %}
+{% set isHelp = currentPath == "/help" %}
+{% set isReferrals = currentPath == "/referrals" %}
+{% set isProfile = currentPath.indexOf("/profile") == 0 %}
+
+{# ==========================================================================
+   Head: third-party styles
+   ========================================================================== #}
+{% block head %}
+  {{ super() }}
+  {# Leaflet CSS (map styling) #}
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+{% endblock %}
+
+{# ==========================================================================
+   Before content: signed-in welcome message
+   ========================================================================== #}
+{% block beforeContent %}
+  {{ super() }}
+
+  <div class="govuk-width-container govuk-!-padding-top-3">
+    {{ govukPhaseBanner({
+      tag: {
+        text: "Alpha"
+      },
+      html: 'This is a prototype and not a live service.'
+    }) }}
+  </div>
+
+  {# Back link (prototype convenience)
+     PRODUCTION: Replace javascript:history.back() with an explicit journey-based URL where needed.
+  #}
+  <div class="govuk-width-container govuk-!-padding-top-3">
+    {{ govukBackLink({
+      text: "Back",
+      href: "javascript:history.back()"
+    }) }}
+  </div>
+
+  {% if signedIn %}
+    <div class="govuk-width-container govuk-!-padding-top-3">
+      <p class="govuk-body govuk-!-margin-bottom-2">
+        Welcome to <strong>VALOUR</strong>{% if headerName %}<strong> {{ headerName }}.</strong>{% else %}.{% endif %}
+      </p>
+    </div>
+  {% endif %}
+{% endblock %}
+
+{% if signedIn and not profileComplete %}
+  <div class="govuk-width-container govuk-!-padding-top-1">
+    <div class="govuk-inset-text govuk-!-margin-top-2">
+      Complete your profile to use VALOUR features. You can still sign out from the menu.
+    </div>
+  </div>
+{% endif %}
+
+{# ==========================================================================
+   Header: navigation + slide-in sign-in drawer
+   ========================================================================== #}
+{% block header %}
+  {# Drawer overlay (used by the slide-in sign-in drawer) #}
+  <div class="valour-drawer-overlay" hidden data-valour-drawer-overlay></div>
+
+  {# Slide-in sign-in drawer (prototype stub sign-in) #}
+  <aside
+    class="valour-drawer"
+    id="valour-login-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="valour-login-title"
+    hidden
+  >
+    <div class="valour-drawer__header">
+      <h2 class="govuk-heading-m govuk-!-margin-bottom-0" id="valour-login-title">
+        Sign in to VALOUR
+      </h2>
+
+      <button
+        type="button"
+        class="govuk-button govuk-button--secondary govuk-!-margin-bottom-0"
+        data-valour-drawer-close
+      >
+        Close
+      </button>
+    </div>
+
+    <div class="valour-drawer__body">
+      {# PRODUCTION: Replace this prototype sign-in with a real authentication journey. #}
+      {# The returnTo query param is intentionally set to "/" as a safe default. #}
+      <form id="valour-login-form" method="post" action="/auth/stub-login?returnTo=%2F">
+        <div class="govuk-form-group">
+          <label class="govuk-label" for="serviceNumber">GOV.UK ID</label>
+          <input
+            class="govuk-input"
+            id="serviceNumber"
+            name="serviceNumber"
+            type="text"
+            autocomplete="username"
+          >
+        </div>
+
+        <div class="govuk-form-group">
+          <label class="govuk-label" for="password">Password</label>
+          <input
+            class="govuk-input"
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+          >
+        </div>
+
+        <div class="govuk-button-group">
+          <button class="govuk-button" data-module="govuk-button" type="submit">Sign in</button>
+          <button class="govuk-button govuk-button--secondary" data-module="govuk-button" type="reset">Clear</button>
+        </div>
+
+        <p class="govuk-body-s">
+          <a class="govuk-link" href="#">Forgot your password?</a>
+        </p>
+        <p class="govuk-body-s govuk-!-margin-bottom-0">
+          Need a GOV.UK One Login? Contact VALOUR support.
+        </p>
+      </form>
+    </div>
+  </aside>
+
+  {{ govukHeader({
+    homepageUrl: "https://www.gov.uk",
+    containerClasses: "govuk-width-container"
+  }) }}
+
+  {% set profileNavItemHtml %}
+    <li class="govuk-service-navigation__item{% if isProfile %} govuk-service-navigation__item--active{% endif %}">
+      <a
+        class="govuk-service-navigation__link"
+        href="{% if signedIn %}/profile{% else %}/login{% endif %}"
+        {% if isProfile %}aria-current="page"{% endif %}
+        data-valour-profile-trigger
+        data-return-to="{{ returnToPath | urlencode }}"
+      >
+        {% if isProfile %}<strong class="govuk-service-navigation__active-fallback">{% endif %}
+        {% if signedIn %}Profile{% else %}Login{% endif %}
+        {% if isProfile %}</strong>{% endif %}
+      </a>
+    </li>
+  {% endset %}
+
+  {% set signOutNavItemHtml %}
+    {% if signedIn %}
+      <li class="govuk-service-navigation__item">
+        <a class="govuk-service-navigation__link" href="/logout">Sign out</a>
+      </li>
+    {% endif %}
+  {% endset %}
+
+  {{ govukServiceNavigation({
+    serviceName: "VALOUR",
+    navigation: [
+      {
+        href: "/",
+        text: "Home",
+        current: isHome
+      },
+      {
+        href: "/help",
+        text: "Get support",
+        current: isHelp
+      },
+      {
+        href: "/referrals",
+        text: "My referrals",
+        current: isReferrals
+      }
+    ],
+    slots: {
+      navigationEnd: signOutNavItemHtml + profileNavItemHtml
+    }
+  }) }}
+{% endblock %}
+
+{# ==========================================================================
+   Scripts: third-party libraries loaded after page content
+   ========================================================================== #}
+{% block scripts %}
+  {{ super() }}
+  {# Leaflet JS (map interactions) #}
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+{% endblock %}
+
+{% block footer %}
+  {{ govukFooter({
+    meta: {
+      items: [
+        {
+          href: "#",
+          text: "Privacy"
+        },
+        {
+          href: "#",
+          text: "Terms and conditions"
+        },
+        {
+          href: "#",
+          text: "Accessibility statement"
+        }
+      ]
+    }
+  }) }}
+{% endblock %}

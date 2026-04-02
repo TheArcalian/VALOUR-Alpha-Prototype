@@ -1,0 +1,57 @@
+{% extends "layouts/main.html" %}
+{% from "govuk/components/character-count/macro.njk" import govukCharacterCount %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+
+{% block pageTitle %}
+  Support needs – Additional info – VALOUR prototype
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {% if errors and errors.additionalInfo %}
+        {{ govukErrorSummary({
+          titleText: "There is a problem",
+          errorList: [
+            { text: errors.additionalInfo.text, href: "#additionalInfo" }
+          ]
+        }) }}
+      {% endif %}
+
+      <h1 class="govuk-heading-l">Additional info</h1>
+
+      <p class="govuk-body">
+        You can share anything else that will help tailor your results.
+      </p>
+
+      <form method="post" action="/profile/support-needs/additional-info{% if fromWizard %}?from=wizard{% endif %}">
+        {{ govukCharacterCount({
+          id: "additionalInfo",
+          name: "additionalInfo",
+          label: {
+            text: "Additional info (optional)",
+            classes: "govuk-label--m"
+          },
+          hint: {
+            text: "For example, any background, preferences or information you think is important."
+          },
+          value: additionalInfo | default(""),
+          maxwords: 300,
+          rows: 6,
+          errorMessage: errors.additionalInfo if errors and errors.additionalInfo else null
+        }) }}
+
+        <div class="govuk-button-group">
+          <button class="govuk-button" data-module="govuk-button" type="submit">Save</button>
+          <a class="govuk-button govuk-button--secondary" data-module="govuk-button" href="/profile?tab=support">Cancel</a>
+        </div>
+      </form>
+
+      {# PRODUCTION:
+         - Validate and store this content securely.
+         - Avoid collecting unnecessary personal/sensitive details.
+         - If you use this to influence recommendations, document the logic and ensure it’s explainable.
+      #}
+    </div>
+  </div>
+{% endblock %}
